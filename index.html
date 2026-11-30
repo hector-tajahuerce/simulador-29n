@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Congreso 29-N · Simulador de escenarios electorales 2026</title>
+  <meta name="description" content="Simula qué habría pasado en las elecciones generales del 29 de noviembre de 2026 si un partido no se hubiera presentado, si sus votos hubieran ido a otro o si hubiera habido coaliciones.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="cabecera-titulo">
+      <h1>Congreso 29-N</h1>
+      <p class="sub">Simulador de trasvases, retiradas, coaliciones y reglas de reparto sobre el escrutinio provincial de 2026</p>
+    </div>
+    <p class="fuente" id="fuente"></p>
+  </header>
+
+  <main class="layout">
+    <!-- Panel de control -->
+    <aside class="panel" aria-label="Controles del escenario">
+      <section class="bloque">
+        <h2>Añadir un cambio</h2>
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" aria-controls="form-trasvase" id="tab-trasvase">Retirar / trasvasar</button>
+          <button role="tab" aria-selected="false" aria-controls="form-coalicion" id="tab-coalicion">Coalición</button>
+        </div>
+
+        <form id="form-trasvase" role="tabpanel" aria-labelledby="tab-trasvase">
+          <label class="campo">Partido de origen
+            <select name="origen" id="origen"></select>
+          </label>
+          <label class="campo">
+            <span class="campo-fila">Votos que se mueven <output id="pct-out">100 %</output></span>
+            <input type="range" name="porcentaje" id="porcentaje" min="0" max="100" step="5" value="100">
+          </label>
+          <label class="campo">Ámbito territorial
+            <select name="ambito" id="ambito-t"></select>
+          </label>
+          <fieldset>
+            <legend>Destino de esos votos</legend>
+            <p class="nota">Se reparten en proporción; si todos quedan a 0 van a abstención</p>
+            <div id="destinos" class="destinos"></div>
+          </fieldset>
+          <label class="check"><input type="checkbox" name="solo" checked><span>Solo a partidos que se presentan en cada provincia</span></label>
+          <button type="submit" class="primario">Añadir cambio</button>
+        </form>
+
+        <form id="form-coalicion" role="tabpanel" aria-labelledby="tab-coalicion" hidden>
+          <fieldset>
+            <legend>Partidos que concurren juntos</legend>
+            <div id="coal-partidos" class="chips-check"></div>
+          </fieldset>
+          <label class="campo">Lista que encabeza
+            <select name="lider" id="lider"></select>
+          </label>
+          <label class="campo">
+            <span class="campo-fila">Votos que conserva la coalición <output id="ret-out">100 %</output></span>
+            <input type="range" name="retencion" id="retencion" min="50" max="120" step="5" value="100">
+          </label>
+          <p class="nota">Por debajo del 100 % parte del voto se abstiene; por encima moviliza abstencionistas</p>
+          <label class="campo">Ámbito territorial
+            <select name="ambito" id="ambito-c"></select>
+          </label>
+          <p id="coal-msg" class="form-msg" role="status" aria-live="polite" hidden></p>
+          <button type="submit" class="primario">Añadir coalición</button>
+        </form>
+      </section>
+
+      <section class="bloque">
+        <div class="bloque-head">
+          <h2>Escenario activo</h2>
+          <span class="meta" id="ops-count">0 cambios</span>
+        </div>
+        <ol id="ops" class="ops"></ol>
+        <div class="fila">
+          <button type="button" id="reset" class="btn-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Restablecer</span>
+          </button>
+          <button type="button" id="compartir" class="btn-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span id="compartir-txt">Copiar enlace</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="bloque">
+        <h2>Reglas del sistema</h2>
+        <label class="campo">
+          <span class="campo-fila">Barrera por provincia <output id="barrera-out">3 %</output></span>
+          <input type="range" id="barrera" min="0" max="10" step="0.5" value="3">
+        </label>
+        <label class="campo">Fórmula de reparto
+          <select id="metodo">
+            <option value="dhondt">D'Hondt (actual)</option>
+            <option value="sainte-lague">Sainte-Laguë (más proporcional)</option>
+          </select>
+        </label>
+      </section>
+    </aside>
+
+    <!-- Resultados -->
+    <div class="resultados">
+      <section class="bloque hero-bloque">
+        <div class="hero-grid">
+          <div class="hero-chart">
+            <div class="bloque-head">
+              <div>
+                <h2>Hemiciclo simulado</h2>
+                <span class="meta" id="hemi-leyenda">350 escaños · mayoría 176</span>
+              </div>
+              <div class="hemi-modo" role="group" aria-label="Estilo de escaños modificados">
+                <button type="button" data-modo="borde" aria-pressed="true">Con borde</button>
+                <button type="button" data-modo="color" aria-pressed="false">Color liso</button>
+              </div>
+            </div>
+            <div id="hemi-sim" class="hemi"></div>
+            <div class="comp-strip" aria-label="Comparativa de composición real frente a simulada">
+              <div class="comp-row">
+                <span class="comp-lbl">29-N real</span>
+                <div id="barra-real" class="comp-bar"></div>
+              </div>
+              <div class="comp-row">
+                <span class="comp-lbl">Simulado</span>
+                <div id="barra-sim" class="comp-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stats" aria-live="polite">
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-lbl">Escaños movidos</span>
+                <strong class="stat-num" id="stat-cambios">0</strong>
+                <span class="stat-sub" id="stat-provs">vs 29-N real</span>
+              </div>
+              <div class="stat">
+                <span class="stat-lbl">PP + Vox + UPN</span>
+                <strong class="stat-num" id="stat-bloque">186</strong>
+                <span class="stat-sub" id="stat-bloque-sub">Mayoría absoluta</span>
+              </div>
+            </div>
+            <div class="cambios-lista">
+              <h3>Variación frente al 29-N real</h3>
+              <ul id="resumen-lista"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bloque">
+        <div tabindex="0" role="region" aria-labelledby="cap-nacional" class="tabla-wrap">
+          <table id="tabla-nacional">
+            <caption id="cap-nacional">Congreso: real frente a simulado</caption>
+            <thead>
+              <tr>
+                <th scope="col">Candidatura</th>
+                <th scope="col">Votos reales</th>
+                <th scope="col">Votos sim.</th>
+                <th scope="col">% sim.</th>
+                <th scope="col">Real</th>
+                <th scope="col">Simulado</th>
+                <th scope="col">vs 29-N</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="bloque">
+        <div class="bloque-head">
+          <h2>Calculadora de mayorías</h2>
+          <span class="meta">Mayoría absoluta: 176 de 350</span>
+        </div>
+        <div id="pactos" class="chips-check"></div>
+        <div class="barra-pacto">
+          <div id="barra-pacto"></div>
+          <span class="linea176" title="Mayoría absoluta (176)"></span>
+        </div>
+        <p id="pacto-txt" class="pacto-txt"></p>
+      </section>
+
+      <section class="bloque">
+        <div class="bloque-head">
+          <h2>Provincia a provincia</h2>
+          <label class="check check-inline"><input type="checkbox" id="solo-cambios" checked><span>Solo las que cambian</span></label>
+        </div>
+        <div id="provincias" class="provincias"></div>
+      </section>
+
+      <footer class="pie">
+        <p>Escrutinio provisional del Ministerio del Interior (99,99 %), vía <a href="https://generales29n.com/resultados/">Elecciones 29N</a>. Sin voto exterior (CERA) hasta el escrutinio general. Reparto calculado por circunscripción (D'Hondt y barrera del 3 % sobre votos válidos incluidos los blancos).</p>
+        <p>Los trasvases se aplican de forma uniforme dentro del ámbito elegido; úsalo para explorar escenarios, no como predicción electoral.</p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="data/resultados-29n.js"></script>
+  <script src="motor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
