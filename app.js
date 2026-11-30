@@ -214,7 +214,9 @@
     }
     const marcar = modoHemi === "borde";
     const circ = ASIENTOS.map((p, i) => {
-      const { k, nuevo } = seq[i];
+      const seat = seq[i];
+      if (!seat) return `<circle cx="${(p.x * 100).toFixed(2)}" cy="${(-p.y * 100).toFixed(2)}" r="2.3" fill="var(--raised)"><title>Sin asignar</title></circle>`;
+      const { k, nuevo } = seat;
       const conBorde = marcar && nuevo;
       const tip = nuevo ? `${nom(k)} (escaño ganado vs 29-N)` : nom(k);
       return `<circle cx="${(p.x * 100).toFixed(2)}" cy="${(-p.y * 100).toFixed(2)}" r="${conBorde ? "2.45" : "2.3"}" fill="${F[k]?.color || "#ccc"}"${conBorde ? ' class="seat-changed"' : ""}><title>${esc(tip)}</title></circle>`;
@@ -356,6 +358,7 @@
   }
 
   // ---------- Inicio ----------
+  $("#fuente").innerHTML = `Escrutinio provisional<br>Ministerio del Interior, vía Elecciones 29N`;
   opcionesPartidos(fT.origen, porVotos.slice(0, 22));
   fT.origen.value = "SALF";
   [fT.ambito, fC.ambito].forEach(opcionesAmbito);
