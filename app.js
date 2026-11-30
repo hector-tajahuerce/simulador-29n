@@ -356,7 +356,6 @@
   }
 
   // ---------- Inicio ----------
-  $("#fuente").innerHTML = `Escrutinio provisional<br>Ministerio del Interior, vía Elecciones 29N`;
   opcionesPartidos(fT.origen, porVotos.slice(0, 22));
   fT.origen.value = "SALF";
   [fT.ambito, fC.ambito].forEach(opcionesAmbito);

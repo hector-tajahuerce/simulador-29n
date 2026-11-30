@@ -104,17 +104,8 @@ small { font-size: 12px; color: var(--txt-3); }
   color: var(--txt-2);
   max-width: 62ch;
 }
-.fuente {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--txt-3);
-  text-align: right;
-}
 @media (width < 760px) {
   .cabecera { padding: 16px 16px 12px; }
-  .fuente { text-align: left; }
 }
 
 /* Rejilla principal */
