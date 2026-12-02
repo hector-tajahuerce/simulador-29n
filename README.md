@@ -1,29 +1,27 @@
-# Simulador 29-N · ¿Y si…?
+# Simulador 29-N · Counterfactual Congress Seat Engine
 
-Web para simular qué habría pasado en las elecciones generales del **29 de noviembre de 2026** (Congreso) si un partido no se hubiera presentado, si sus votos hubieran ido a otros, si hubiera habido coaliciones o si las reglas fueran otras.
+Interactive counterfactual simulator for Spain's **29 November 2026 Congress of Deputies (`350` seats · `52` provinces)** allowing analysts to test party withdrawals, inter-party vote transfers, pre-election coalitions, and alternative electoral formulas.
 
-## Uso
+- **Live App:** [hector-tajahuerce.github.io/simulador-29n](https://hector-tajahuerce.github.io/simulador-29n/)
+- **Full Multi-Scope Forecasting Platform:** For live poll aggregation, Monte Carlo simulation, Les Corts Valencianes (`542` municipalities), and automated weekly CI/CD pipelines, see **[escrutinio-espana](https://github.com/hector-tajahuerce/escrutinio-espana)**.
 
-```sh
+---
+
+## Capabilities
+
+- **Party Withdrawal & Vote Transfers:** Remove all or part of a party's vote share (nationally, regionally, or provincially) and redistribute it across competing parties, blank ballots, or abstention.
+- **Coalition Merger Modeling:** Combine candidate lists across provinces with configurable vote-retention rates.
+- **Electoral Rule Toggles:** Switch between `D'Hondt` and `Sainte-Laguë` and adjust electoral thresholds (`3%` default).
+- **Province-Level Last-Seat Margin Diagnostics:** Displays simulated vs. baseline hemicycle, coalition majority calculator, marginal seat vote gaps, and shareable scenario URLs.
+
+## Data Pipeline & Verification
+
+- `data/raw/*.md`: Provisional constituency results (`99.99%` tallied, Ministry of the Interior via `generales29n.com`).
+- `scripts/build_data.py`: Normalizes regional party labels (e.g., `PSC`, `PSdeG` → `PSOE`), builds `data/resultados-29n.json/.js`, and **verifies exact `350/350` seat reproduction** under `D'Hondt` across all `52` provinces.
+
+## Local Run
+
+```bash
 python3 -m http.server 8429
-# abre http://localhost:8429
+# Open http://localhost:8429
 ```
-
-También funciona abriendo `index.html` directamente (no hay build ni dependencias).
-
-## Qué hace
-
-- **Retirar / trasvasar**: un partido pierde todos sus votos (o un %) en toda España, en una comunidad o en una provincia, y se reparten entre otros partidos, el voto en blanco o la abstención.
-- **Coalición**: varias candidaturas suman votos en una lista (con % de votos que conserva).
-- **Reglas**: barrera electoral (3 % por defecto) y fórmula (D'Hondt o Sainte-Laguë).
-- Resultado: hemiciclo real vs simulado, tabla nacional, calculadora de mayorías y detalle por provincia (con «último escaño» y votos que faltaron).
-- El escenario se guarda en la URL: «Copiar enlace» para compartirlo.
-
-## Datos
-
-- `data/raw/*.md`: escrutinio provisional por circunscripción (99,99 %), Ministerio del Interior, vía https://generales29n.com (versiones Markdown públicas).
-- `scripts/build_data.py`: agrupa las etiquetas territoriales (PSC, PSdeG… → PSOE), genera `data/resultados-29n.json/.js` y **comprueba que D'Hondt reproduce los 350 escaños oficiales** en las 52 provincias.
-- Para actualizar con datos nuevos: vuelve a descargar los `.md` y ejecuta `python3 scripts/build_data.py`.
-- Pruebas del motor: `node scripts/test_motor.js`.
-
-Sin voto exterior (CERA) hasta el escrutinio general. Escaños simulados: cálculo propio.
