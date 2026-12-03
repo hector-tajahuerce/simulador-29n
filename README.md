@@ -3,7 +3,7 @@
 Interactive counterfactual simulator for Spain's **29 November 2026 Congress of Deputies (`350` seats · `52` provinces)** allowing analysts to test party withdrawals, inter-party vote transfers, pre-election coalitions, and alternative electoral formulas.
 
 - **Live App:** [hector-tajahuerce.github.io/simulador-29n](https://hector-tajahuerce.github.io/simulador-29n/)
-- **Full Multi-Scope Forecasting Platform:** For live poll aggregation, Monte Carlo simulation, Les Corts Valencianes (`542` municipalities), and automated weekly CI/CD pipelines, see **[escrutinio-espana](https://github.com/hector-tajahuerce/escrutinio-espana)**.
+- **Full Multi-Scope Forecasting Platform:** For live poll aggregation, Monte Carlo simulation, Les Corts Valencianes (`542` municipalities), and automated weekly CI/CD pipelines, see **[escrutinio](https://github.com/hector-tajahuerce/escrutinio)**.
 
 ---
 
